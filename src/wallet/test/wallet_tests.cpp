@@ -558,6 +558,18 @@ BOOST_FIXTURE_TEST_CASE(ListCoinsTest, ListCoinsTestingSetup)
     BOOST_CHECK_EQUAL(list.begin()->second.size(), 2U);
 }
 
+// The balance includes coins of any age, so old coins must also be available for spending.
+BOOST_FIXTURE_TEST_CASE(old_coins_are_available, ListCoinsTestingSetup)
+{
+    LOCK(wallet->cs_wallet);
+    // Give the oldest coin 10,000,000 confirmations.
+    wallet->SetLastBlockProcessed(10'000'000, wallet->GetLastBlockHash());
+
+    const CAmount balance{GetBalance(*wallet).m_mine_trusted};
+    BOOST_CHECK_EQUAL(balance, 101 * 50 * COIN);
+    BOOST_CHECK_EQUAL(AvailableCoins(*wallet).GetTotalAmount(), balance);
+}
+
 void TestCoinsResult(ListCoinsTest& context, OutputType out_type, CAmount amount,
                      std::map<OutputType, size_t>& expected_coins_sizes)
 {
