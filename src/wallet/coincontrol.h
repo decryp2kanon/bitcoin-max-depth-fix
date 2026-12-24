@@ -13,13 +13,15 @@
 #include <util/fees.h>
 
 #include <algorithm>
+#include <limits>
 #include <map>
 #include <optional>
 #include <set>
 
 namespace wallet {
 inline constexpr int DEFAULT_MIN_DEPTH = 0;
-inline constexpr int DEFAULT_MAX_DEPTH = 9'999'999;
+//! No limit. Old coins must stay spendable.
+inline constexpr int DEFAULT_MAX_DEPTH = std::numeric_limits<int>::max();
 
 inline constexpr int DEFAULT_WALLET_TX_VERSION = CTransaction::CURRENT_VERSION;
 
